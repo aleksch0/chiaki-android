@@ -182,8 +182,17 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			selectControl(null)
 			layoutOverlay.invalidate()
 		}
+		val opaqueButton = makeLayoutButton(getString(R.string.touch_layout_opaque_all)) {
+			for(control in controls)
+			{
+				control.alpha = 1f
+				setTrueOpacity(control, true)
+			}
+			layoutOverlay.invalidate()
+		}
 		buttonBar.addView(doneButton)
 		buttonBar.addView(resetButton)
+		buttonBar.addView(opaqueButton)
 
 		root.addView(buttonBar, ConstraintLayout.LayoutParams(
 			ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -254,7 +263,10 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			{
 				val percent = progress + 20
 				opacityValue.text = "$percent%"
-				selectedControl?.alpha = percent / 100f
+				val control = selectedControl ?: return
+				if(fromUser)
+					setTrueOpacity(control, false)
+				control.alpha = percent / 100f
 			}
 
 			override fun onStartTrackingTouch(seekBar: SeekBar?) {}

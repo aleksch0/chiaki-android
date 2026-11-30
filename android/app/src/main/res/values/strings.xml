@@ -104,6 +104,7 @@
     <string name="touch_layout_edit">Edit layout</string>
     <string name="touch_layout_done">Done</string>
     <string name="touch_layout_reset">Reset layout</string>
+    <string name="touch_layout_opaque_all">Opaque all</string>
     <string name="touch_layout_size">Size</string>
     <string name="touch_layout_opacity">Opacity</string>
     <string name="session_logs_empty_info">No Session Logs recorded.</string>

@@ -17,7 +17,7 @@ import kotlin.math.max
 
 class TouchpadView @JvmOverloads constructor(
 	context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr)
+) : View(context, attrs, defStyleAttr), TrueOpacityControl
 {
 	companion object
 	{
@@ -30,6 +30,17 @@ class TouchpadView @JvmOverloads constructor(
 
 	private val drawableIdle: Drawable?
 	private val drawablePressed: Drawable?
+
+	override var trueOpacity = false
+		set(value)
+		{
+			if(field == value)
+				return
+			field = value
+			drawableIdle?.setTrueOpacity(value)
+			drawablePressed?.setTrueOpacity(value)
+			invalidate()
+		}
 
 	private val state: ControllerState = ControllerState()
 

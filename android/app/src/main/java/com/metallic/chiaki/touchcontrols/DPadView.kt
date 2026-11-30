@@ -14,7 +14,7 @@ import kotlin.math.atan2
 
 class DPadView @JvmOverloads constructor(
 	context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr)
+) : View(context, attrs, defStyleAttr), TrueOpacityControl
 {
 	private val haptics = ButtonHaptics(context)
 
@@ -48,6 +48,18 @@ class DPadView @JvmOverloads constructor(
 	private val dpadIdleDrawable = VectorDrawableCompat.create(resources, R.drawable.control_dpad_idle, null)
 	private val dpadLeftDrawable = VectorDrawableCompat.create(resources, R.drawable.control_dpad_left, null)
 	private val dpadLeftUpDrawable = VectorDrawableCompat.create(resources, R.drawable.control_dpad_left_up, null)
+
+	override var trueOpacity = false
+		set(value)
+		{
+			if(field == value)
+				return
+			field = value
+			dpadIdleDrawable?.setTrueOpacity(value)
+			dpadLeftDrawable?.setTrueOpacity(value)
+			dpadLeftUpDrawable?.setTrueOpacity(value)
+			invalidate()
+		}
 
 	private val touchTracker = TouchTracker().also {
 		it.positionChangedCallback = this::updateState

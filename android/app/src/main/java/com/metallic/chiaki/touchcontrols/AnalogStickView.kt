@@ -16,12 +16,23 @@ import kotlin.math.abs
 
 class AnalogStickView @JvmOverloads constructor(
 	context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr)
+) : View(context, attrs, defStyleAttr), TrueOpacityControl
 {
 	val radius: Float
 	private val handleRadius: Float
 	private val drawableBase: Drawable?
 	private val drawableHandle: Drawable?
+
+	override var trueOpacity = false
+		set(value)
+		{
+			if(field == value)
+				return
+			field = value
+			drawableBase?.setTrueOpacity(value)
+			drawableHandle?.setTrueOpacity(value)
+			invalidate()
+		}
 
 	var state = Vector(0f, 0f)
 		private set(value)

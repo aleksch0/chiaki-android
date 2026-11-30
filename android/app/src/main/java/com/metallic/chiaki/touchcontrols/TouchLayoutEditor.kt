@@ -31,6 +31,7 @@ internal object TouchLayoutPreferences
 			view.scaleX = prefs.getFloat(key(view, "scale_x"), 1f)
 			view.scaleY = prefs.getFloat(key(view, "scale_y"), 1f)
 			view.alpha = prefs.getFloat(key(view, "alpha"), 1f)
+			setTrueOpacity(view, prefs.getBoolean(key(view, "opaque"), false))
 		}
 	}
 
@@ -44,6 +45,7 @@ internal object TouchLayoutPreferences
 			putOrRemove(editor, key(view, "scale_x"), view.scaleX, 1f)
 			putOrRemove(editor, key(view, "scale_y"), view.scaleY, 1f)
 			putOrRemove(editor, key(view, "alpha"), view.alpha, 1f)
+			putOrRemove(editor, key(view, "opaque"), isTrueOpaque(view))
 		}
 		editor.apply()
 	}
@@ -58,6 +60,7 @@ internal object TouchLayoutPreferences
 			view.scaleX = 1f
 			view.scaleY = 1f
 			view.alpha = 1f
+			setTrueOpacity(view, false)
 		}
 	}
 
@@ -67,6 +70,14 @@ internal object TouchLayoutPreferences
 			editor.remove(key)
 		else
 			editor.putFloat(key, value)
+	}
+
+	private fun putOrRemove(editor: SharedPreferences.Editor, key: String, value: Boolean, default: Boolean = false)
+	{
+		if(value == default)
+			editor.remove(key)
+		else
+			editor.putBoolean(key, value)
 	}
 }
 
