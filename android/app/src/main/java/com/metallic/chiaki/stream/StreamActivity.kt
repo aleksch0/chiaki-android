@@ -95,6 +95,8 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 			showOverlay()
 		}
 
+		updateVideoVisibility()
+
 		//viewModel.session.attachToTextureView(textureView)
 		viewModel.session.attachToSurfaceView(binding.surfaceView)
 		viewModel.session.state.observe(this, Observer { this.stateChanged(it) })
@@ -135,6 +137,7 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 	override fun onResume()
 	{
 		super.onResume()
+		updateVideoVisibility()
 		hideSystemUI()
 		viewModel.session.resume()
 	}
@@ -333,6 +336,11 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 		val videoProfile = viewModel.session.connectInfo.videoProfile
 		binding.aspectRatioLayout.aspectRatio = videoProfile.width.toFloat() / videoProfile.height.toFloat()
 		binding.aspectRatioLayout.mode = TransformMode.fromButton(binding.displayModeToggle.checkedButtonId)
+	}
+
+	private fun updateVideoVisibility()
+	{
+		binding.videoHider.isVisible = viewModel.preferences.hideRemotePlayVideo
 	}
 
 	private fun adjustStreamViewAspect() = adjustSurfaceViewAspect()

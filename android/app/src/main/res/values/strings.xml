@@ -96,6 +96,8 @@
     <string name="preferences_button_haptic_enabled_summary">Use phone vibration motor for short haptic feedback on button touches</string>
     <string name="preferences_customize_controls_title">Customize on-screen controls</string>
     <string name="preferences_customize_controls_summary">Adjust the position, size and opacity of the on-screen controls</string>
+    <string name="preferences_hide_remote_play_video_title">Hide Remote Play Video</string>
+    <string name="preferences_hide_remote_play_video_summary">Hide the video stream while keeping on-screen controls and the connection active</string>
     <string name="alert_message_delete_registered_host">Are you sure you want to delete the registered console %s with ID %s?</string>
     <string name="alert_message_delete_manual_host">Are you sure you want to delete the console entry for %s?</string>
     <string name="action_keep">Keep</string>
@@ -119,6 +121,7 @@
     <string name="preferences_rumble_enabled_key">rumble_enabled</string>
     <string name="preferences_motion_enabled_key">motion_enabled</string>
     <string name="preferences_button_haptic_enabled_key">button_haptic_enabled</string>
+    <string name="preferences_hide_remote_play_video_key">hide_remote_play_video</string>
     <string name="preferences_log_verbose_key">log_verbose</string>
     <string name="preferences_import_settings_key">import_settings</string>
     <string name="preferences_export_settings_key">export_settings</string>

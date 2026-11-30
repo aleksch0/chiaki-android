@@ -88,6 +88,11 @@ class Preferences(context: Context)
 		get() = sharedPreferences.getBoolean(buttonHapticEnabledKey, true)
 		set(value) { sharedPreferences.edit().putBoolean(buttonHapticEnabledKey, value).apply() }
 
+	val hideRemotePlayVideoKey get() = resources.getString(R.string.preferences_hide_remote_play_video_key)
+	var hideRemotePlayVideo
+		get() = sharedPreferences.getBoolean(hideRemotePlayVideoKey, false)
+		set(value) { sharedPreferences.edit().putBoolean(hideRemotePlayVideoKey, value).apply() }
+
 	val logVerboseKey get() = resources.getString(R.string.preferences_log_verbose_key)
 	var logVerbose
 		get() = sharedPreferences.getBoolean(logVerboseKey, false)

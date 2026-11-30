@@ -44,6 +44,12 @@
             app:icon="@drawable/ic_gamepad" />
 
         <SwitchPreference
+            app:key="@string/preferences_hide_remote_play_video_key"
+            app:title="@string/preferences_hide_remote_play_video_title"
+            app:summary="@string/preferences_hide_remote_play_video_summary"
+            app:icon="@drawable/ic_display_normal" />
+
+        <SwitchPreference
             app:key="@string/preferences_log_verbose_key"
             app:title="@string/preferences_log_verbose_title"
             app:summary="@string/preferences_log_verbose_summary"
