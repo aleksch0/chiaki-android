@@ -17,14 +17,27 @@ def chiakiVersionPatch = grepVersionComponent(rootCMakeListsContent, "CHIAKI_VER
 def chiakiVersion = "$chiakiVersionMajor.$chiakiVersionMinor.$chiakiVersionPatch"
 println("Determined Chiaki Version: $chiakiVersion")
 
+// CI overrides these via environment variables (or -P properties) so every build
+// gets a higher versionCode. Local builds fall back to the values above.
+def chiakiVersionCode = (
+    project.findProperty("chiakiVersionCode")
+        ?: System.getenv("CHIAKI_VERSION_CODE")
+        ?: "12"
+).toInteger()
+def chiakiVersionName = (
+    project.findProperty("chiakiVersionName")
+        ?: System.getenv("CHIAKI_VERSION_NAME")
+        ?: chiakiVersion
+)
+
 android {
     compileSdkVersion 33
     defaultConfig {
         applicationId "com.metallic.chiaki"
         minSdkVersion 21
         targetSdkVersion 33
-        versionCode 12
-        versionName chiakiVersion
+        versionCode chiakiVersionCode
+        versionName chiakiVersionName
         externalNativeBuild {
             cmake {
                 arguments "-DCHIAKI_ENABLE_TESTS=OFF",

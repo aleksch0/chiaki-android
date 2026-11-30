@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -46,13 +46,37 @@ jobs:
       - name: Configure Android SDK location
         run: echo "sdk.dir=${ANDROID_HOME}" > android/local.properties
 
-      - name: Build debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Configure release signing
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          {
+            printf 'chiakiKeystore=%s\n' "$KEYSTORE_PATH"
+            printf 'chiakiKeystorePW=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+            printf 'chiakiKeyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'chiakiKeyPW=%s\n' "$ANDROID_KEY_PASSWORD"
+          } >> android/local.properties
 
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+      - name: Build release APK
+        working-directory: android
+        env:
+          CHIAKI_VERSION_CODE: ${{ github.run_number + 100 }}
+          CHIAKI_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Publish APK to GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
         with:
-          name: chiaki-android-debug
-          path: android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          tag_name: v${{ github.run_number }}
+          name: v${{ github.run_number }}
+          files: android/app/build/outputs/apk/release/*.apk
+          fail_on_unmatched_files: true
