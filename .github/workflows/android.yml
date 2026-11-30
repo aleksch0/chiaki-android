@@ -25,15 +25,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager --install \
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" --install \
             "platforms;android-33" \
-            "build-tools;33.0.2" \
             "cmake;3.22.1" \
             "ndk;23.1.7779620"
 
@@ -47,7 +44,7 @@ jobs:
             python3-protobuf
 
       - name: Configure Android SDK location
-        run: echo "sdk.dir=${ANDROID_SDK_ROOT}" > android/local.properties
+        run: echo "sdk.dir=${ANDROID_HOME}" > android/local.properties
 
       - name: Build debug APK
         working-directory: android
