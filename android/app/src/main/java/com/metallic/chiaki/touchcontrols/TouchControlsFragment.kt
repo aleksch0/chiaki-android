@@ -11,6 +11,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LiveData
@@ -22,6 +24,7 @@ import io.reactivex.Observable
 import io.reactivex.rxkotlin.Observables.combineLatest
 import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.Subject
+import kotlin.math.roundToInt
 
 abstract class TouchControlsFragment : Fragment()
 {
@@ -56,6 +59,12 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 	private lateinit var layoutOverlay: TouchLayoutOverlay
 	private lateinit var editButton: Button
 	private lateinit var resetButton: Button
+	private lateinit var controlPanel: LinearLayout
+	private lateinit var sizeSlider: SeekBar
+	private lateinit var opacitySlider: SeekBar
+	private lateinit var sizeValue: TextView
+	private lateinit var opacityValue: TextView
+	private var selectedControl: View? = null
 
 	override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
 		FragmentControlsBinding.inflate(inflater, container, false).let {
@@ -133,6 +142,7 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 
 		layoutOverlay = TouchLayoutOverlay(requireContext(), controls).apply {
 			visibility = View.GONE
+			onControlTapped = { selectControl(it) }
 		}
 		root.addView(layoutOverlay, ConstraintLayout.LayoutParams(
 			ViewGroup.LayoutParams.MATCH_PARENT,
@@ -144,6 +154,8 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
 		})
 
+		setupControlPanel(root)
+
 		val buttonBar = LinearLayout(requireContext()).apply {
 			orientation = LinearLayout.HORIZONTAL
 			gravity = Gravity.CENTER
@@ -153,6 +165,7 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 		}
 		resetButton = makeLayoutButton(getString(R.string.touch_layout_reset)) {
 			TouchLayoutPreferences.clear(requireContext(), controls)
+			selectControl(null)
 			layoutOverlay.invalidate()
 		}
 		resetButton.visibility = View.GONE
@@ -168,6 +181,111 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			topToTop = ConstraintLayout.LayoutParams.PARENT_ID
 			topMargin = dp(2)
 		})
+	}
+
+	private fun setupControlPanel(root: ViewGroup)
+	{
+		sizeSlider = SeekBar(requireContext()).apply {
+			max = 150
+			progress = 50
+		}
+		opacitySlider = SeekBar(requireContext()).apply {
+			max = 80
+			progress = 80
+		}
+		sizeValue = makeSliderValue()
+		opacityValue = makeSliderValue()
+
+		controlPanel = LinearLayout(requireContext()).apply {
+			orientation = LinearLayout.VERTICAL
+			setPadding(dp(12), dp(6), dp(12), dp(6))
+			background = GradientDrawable().apply {
+				cornerRadius = dp(6).toFloat()
+				setColor(Color.argb(200, 0, 0, 0))
+				setStroke(dp(1), Color.argb(220, 255, 255, 255))
+			}
+			visibility = View.GONE
+			addView(makeSliderRow(getString(R.string.touch_layout_size), sizeSlider, sizeValue))
+			addView(makeSliderRow(getString(R.string.touch_layout_opacity), opacitySlider, opacityValue))
+		}
+
+		root.addView(controlPanel, ConstraintLayout.LayoutParams(
+			dp(260),
+			ViewGroup.LayoutParams.WRAP_CONTENT
+		).apply {
+			startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+			endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+			bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+			bottomMargin = dp(12)
+		})
+
+		sizeSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+			override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean)
+			{
+				val percent = progress + 50
+				sizeValue.text = "$percent%"
+				val control = selectedControl ?: return
+				control.scaleX = percent / 100f
+				control.scaleY = percent / 100f
+				layoutOverlay.invalidate()
+			}
+
+			override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+			override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+		})
+
+		opacitySlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+			override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean)
+			{
+				val percent = progress + 20
+				opacityValue.text = "$percent%"
+				selectedControl?.alpha = percent / 100f
+			}
+
+			override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+			override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+		})
+	}
+
+	private fun makeSliderRow(label: String, seekBar: SeekBar, value: TextView): LinearLayout
+	{
+		val context = requireContext()
+		return LinearLayout(context).apply {
+			orientation = LinearLayout.HORIZONTAL
+			gravity = Gravity.CENTER_VERTICAL
+			addView(TextView(context).apply {
+				text = label
+				textSize = 12f
+				setTextColor(Color.WHITE)
+			}, LinearLayout.LayoutParams(dp(64), ViewGroup.LayoutParams.WRAP_CONTENT))
+			addView(seekBar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+			addView(value, LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.WRAP_CONTENT))
+		}
+	}
+
+	private fun makeSliderValue(): TextView = TextView(requireContext()).apply {
+		textSize = 12f
+		setTextColor(Color.WHITE)
+		gravity = Gravity.END
+	}
+
+	private fun selectControl(view: View?)
+	{
+		selectedControl = view
+		if(view == null || !editMode)
+		{
+			controlPanel.visibility = View.GONE
+			return
+		}
+
+		controlPanel.visibility = View.VISIBLE
+		val size = (view.scaleX * 100).roundToInt().coerceIn(50, 200)
+		sizeSlider.progress = size - 50
+		sizeValue.text = "$size%"
+
+		val opacity = (view.alpha * 100).roundToInt().coerceIn(20, 100)
+		opacitySlider.progress = opacity - 20
+		opacityValue.text = "$opacity%"
 	}
 
 	private fun makeLayoutButton(text: String, onClick: () -> Unit): Button =
@@ -207,6 +325,7 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			layoutOverlay.invalidate()
 		else
 			TouchLayoutPreferences.save(requireContext(), controls)
+		selectControl(null)
 	}
 
 	private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

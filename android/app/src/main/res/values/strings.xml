@@ -102,6 +102,8 @@
     <string name="touch_layout_edit">Edit layout</string>
     <string name="touch_layout_done">Done</string>
     <string name="touch_layout_reset">Reset layout</string>
+    <string name="touch_layout_size">Size</string>
+    <string name="touch_layout_opacity">Opacity</string>
     <string name="session_logs_empty_info">No Session Logs recorded.</string>
     <string name="registered_hosts_empty_info">No Consoles registered.</string>
     <string name="display_hosts_empty_discovery_off_info">No consoles added yet.\nEnable Discovery to automatically find consoles on your local network.</string>

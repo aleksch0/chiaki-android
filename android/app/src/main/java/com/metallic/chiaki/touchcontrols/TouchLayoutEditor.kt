@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 
 internal object TouchLayoutPreferences
 {
@@ -27,6 +28,9 @@ internal object TouchLayoutPreferences
 		{
 			view.translationX = prefs.getFloat(key(view, "x"), 0f)
 			view.translationY = prefs.getFloat(key(view, "y"), 0f)
+			view.scaleX = prefs.getFloat(key(view, "scale_x"), 1f)
+			view.scaleY = prefs.getFloat(key(view, "scale_y"), 1f)
+			view.alpha = prefs.getFloat(key(view, "alpha"), 1f)
 		}
 	}
 
@@ -37,6 +41,9 @@ internal object TouchLayoutPreferences
 		{
 			putOrRemove(editor, key(view, "x"), view.translationX)
 			putOrRemove(editor, key(view, "y"), view.translationY)
+			putOrRemove(editor, key(view, "scale_x"), view.scaleX, 1f)
+			putOrRemove(editor, key(view, "scale_y"), view.scaleY, 1f)
+			putOrRemove(editor, key(view, "alpha"), view.alpha, 1f)
 		}
 		editor.apply()
 	}
@@ -48,12 +55,15 @@ internal object TouchLayoutPreferences
 		{
 			view.translationX = 0f
 			view.translationY = 0f
+			view.scaleX = 1f
+			view.scaleY = 1f
+			view.alpha = 1f
 		}
 	}
 
-	private fun putOrRemove(editor: SharedPreferences.Editor, key: String, value: Float)
+	private fun putOrRemove(editor: SharedPreferences.Editor, key: String, value: Float, default: Float = 0f)
 	{
-		if(value == 0f)
+		if(value == default)
 			editor.remove(key)
 		else
 			editor.putFloat(key, value)
@@ -71,12 +81,16 @@ internal class TouchLayoutOverlay(context: Context, private val controls: List<V
 	private val overlayLocation = IntArray(2)
 	private val viewLocation = IntArray(2)
 	private val bounds = RectF()
+	private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+
+	var onControlTapped: ((View?) -> Unit)? = null
 
 	private var draggedView: View? = null
 	private var dragStartX = 0f
 	private var dragStartY = 0f
 	private var draggedViewStartX = 0f
 	private var draggedViewStartY = 0f
+	private var isDragging = false
 
 	init
 	{
@@ -95,7 +109,7 @@ internal class TouchLayoutOverlay(context: Context, private val controls: List<V
 			view.getLocationOnScreen(viewLocation)
 			val left = (viewLocation[0] - overlayLocation[0]).toFloat()
 			val top = (viewLocation[1] - overlayLocation[1]).toFloat()
-			bounds.set(left, top, left + view.width, top + view.height)
+			bounds.set(left, top, left + view.width * view.scaleX, top + view.height * view.scaleY)
 			canvas.drawRect(bounds, outlinePaint)
 		}
 	}
@@ -109,8 +123,8 @@ internal class TouchLayoutOverlay(context: Context, private val controls: List<V
 				view.getLocationOnScreen(viewLocation)
 				val left = (viewLocation[0] - overlayLocation[0]).toFloat()
 				val top = (viewLocation[1] - overlayLocation[1]).toFloat()
-				val right = left + view.width
-				val bottom = top + view.height
+				val right = left + view.width * view.scaleX
+				val bottom = top + view.height * view.scaleY
 				if(x < left || x >= right || y < top || y >= bottom)
 					return@mapNotNull null
 				val dx = x - (left + right) * 0.5f
@@ -127,10 +141,11 @@ internal class TouchLayoutOverlay(context: Context, private val controls: List<V
 			MotionEvent.ACTION_DOWN -> {
 				val view = findTarget(event.x, event.y)
 				draggedView = view
+				isDragging = false
+				dragStartX = event.x
+				dragStartY = event.y
 				if(view != null)
 				{
-					dragStartX = event.x
-					dragStartY = event.y
 					draggedViewStartX = view.translationX
 					draggedViewStartY = view.translationY
 				}
@@ -138,12 +153,29 @@ internal class TouchLayoutOverlay(context: Context, private val controls: List<V
 
 			MotionEvent.ACTION_MOVE -> {
 				val view = draggedView ?: return true
+				if(!isDragging)
+				{
+					if(Math.abs(event.x - dragStartX) <= touchSlop &&
+						Math.abs(event.y - dragStartY) <= touchSlop)
+						return true
+					isDragging = true
+				}
 				view.translationX = draggedViewStartX + event.x - dragStartX
 				view.translationY = draggedViewStartY + event.y - dragStartY
 				invalidate()
 			}
 
-			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> draggedView = null
+			MotionEvent.ACTION_UP -> {
+				if(!isDragging)
+					onControlTapped?.invoke(draggedView)
+				draggedView = null
+				isDragging = false
+			}
+
+			MotionEvent.ACTION_CANCEL -> {
+				draggedView = null
+				isDragging = false
+			}
 		}
 		return true
 	}
