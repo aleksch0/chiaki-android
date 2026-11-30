@@ -51,13 +51,23 @@ abstract class TouchControlsFragment : Fragment()
 
 class DefaultTouchControlsFragment : TouchControlsFragment()
 {
+	companion object
+	{
+		private const val ARG_LAYOUT_EDITOR = "layout_editor"
+
+		fun newLayoutEditorInstance() = DefaultTouchControlsFragment().apply {
+			arguments = Bundle().apply { putBoolean(ARG_LAYOUT_EDITOR, true) }
+		}
+	}
+
+	private val isLayoutEditor get() = arguments?.getBoolean(ARG_LAYOUT_EDITOR) == true
+
 	private var _binding: FragmentControlsBinding? = null
 	private val binding get() = _binding!!
 
 	private var editMode = false
 	private lateinit var controls: List<View>
 	private lateinit var layoutOverlay: TouchLayoutOverlay
-	private lateinit var editButton: Button
 	private lateinit var resetButton: Button
 	private lateinit var controlPanel: LinearLayout
 	private lateinit var sizeSlider: SeekBar
@@ -109,9 +119,12 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			rightY = quantizeStick(it.y)
 		}}
 
-		onScreenControlsEnabled?.observe(viewLifecycleOwner, Observer {
-			view.visibility = if(it) View.VISIBLE else View.GONE
-		})
+		if(isLayoutEditor)
+			view.visibility = View.VISIBLE
+		else
+			onScreenControlsEnabled?.observe(viewLifecycleOwner, Observer {
+				view.visibility = if(it) View.VISIBLE else View.GONE
+			})
 	}
 
 	private fun setupLayoutEditing(root: ViewGroup)
@@ -140,8 +153,12 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 
 		TouchLayoutPreferences.load(requireContext(), controls)
 
+		if(!isLayoutEditor)
+			return
+
+		editMode = true
+
 		layoutOverlay = TouchLayoutOverlay(requireContext(), controls).apply {
-			visibility = View.GONE
 			onControlTapped = { selectControl(it) }
 		}
 		root.addView(layoutOverlay, ConstraintLayout.LayoutParams(
@@ -160,16 +177,16 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			orientation = LinearLayout.HORIZONTAL
 			gravity = Gravity.CENTER
 		}
-		editButton = makeLayoutButton(getString(R.string.touch_layout_edit)) {
-			setEditMode(!editMode)
+		val doneButton = makeLayoutButton(getString(R.string.touch_layout_done)) {
+			TouchLayoutPreferences.save(requireContext(), controls)
+			activity?.finish()
 		}
 		resetButton = makeLayoutButton(getString(R.string.touch_layout_reset)) {
 			TouchLayoutPreferences.clear(requireContext(), controls)
 			selectControl(null)
 			layoutOverlay.invalidate()
 		}
-		resetButton.visibility = View.GONE
-		buttonBar.addView(editButton)
+		buttonBar.addView(doneButton)
 		buttonBar.addView(resetButton)
 
 		root.addView(buttonBar, ConstraintLayout.LayoutParams(
@@ -181,6 +198,8 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			topToTop = ConstraintLayout.LayoutParams.PARENT_ID
 			topMargin = dp(2)
 		})
+
+		layoutOverlay.invalidate()
 	}
 
 	private fun setupControlPanel(root: ViewGroup)
@@ -314,19 +333,6 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			}
 			setOnClickListener { onClick() }
 		}
-
-	private fun setEditMode(enabled: Boolean)
-	{
-		editMode = enabled
-		layoutOverlay.visibility = if(enabled) View.VISIBLE else View.GONE
-		resetButton.visibility = if(enabled) View.VISIBLE else View.GONE
-		editButton.text = getString(if(enabled) R.string.touch_layout_done else R.string.touch_layout_edit)
-		if(enabled)
-			layoutOverlay.invalidate()
-		else
-			TouchLayoutPreferences.save(requireContext(), controls)
-		selectControl(null)
-	}
 
 	private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 

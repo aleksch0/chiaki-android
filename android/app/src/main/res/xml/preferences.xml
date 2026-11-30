@@ -37,6 +37,12 @@
             app:summary="@string/preferences_button_haptic_enabled_summary"
             app:icon="@drawable/ic_button_haptic" />
 
+        <Preference
+            app:key="customize_on_screen_controls"
+            app:title="@string/preferences_customize_controls_title"
+            app:summary="@string/preferences_customize_controls_summary"
+            app:icon="@drawable/ic_gamepad" />
+
         <SwitchPreference
             app:key="@string/preferences_log_verbose_key"
             app:title="@string/preferences_log_verbose_title"
