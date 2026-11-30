@@ -71,7 +71,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <com.metallic.chiaki.touchcontrols.FaceButtonsView
         android:id="@+id/faceButtonsLayout"
         android:layout_width="@dimen/control_face_button_size_full"
         android:layout_height="@dimen/control_face_button_size_full"
@@ -137,7 +137,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.metallic.chiaki.touchcontrols.FaceButtonsView>
 
 
     <com.metallic.chiaki.touchcontrols.ButtonView

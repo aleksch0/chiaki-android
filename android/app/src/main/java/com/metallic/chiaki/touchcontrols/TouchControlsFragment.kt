@@ -130,10 +130,9 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 	private fun setupLayoutEditing(root: ViewGroup)
 	{
 		controls = listOf(
-			binding.crossButtonView,
-			binding.moonButtonView,
-			binding.pyramidButtonView,
-			binding.boxButtonView,
+			// The four face buttons are moved and resized as one group. Old
+			// per-button preferences are intentionally not loaded anymore.
+			binding.faceButtonsLayout,
 			binding.dpadView,
 			binding.leftAnalogStickView,
 			binding.rightAnalogStickView,
@@ -148,9 +147,6 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			binding.shareButtonView,
 			binding.optionsButtonView
 		)
-		// Face buttons are laid out in a smaller container, so allow them to be moved outside it.
-		binding.faceButtonsLayout.clipChildren = false
-
 		TouchLayoutPreferences.load(requireContext(), controls)
 
 		if(!isLayoutEditor)
